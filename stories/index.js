@@ -142,6 +142,37 @@ section
     },
   })
   .addStory({
+    title: 'responsive width',
+    component: {
+      data() {
+        return { containerWidth: 320 }
+      },
+      render() {
+        return (
+          <div>
+            <label>
+              Container width: {this.containerWidth}px
+              <input
+                type="range"
+                min="120"
+                max="600"
+                value={this.containerWidth}
+                onInput={(event) => {
+                  this.containerWidth = event.target.valueAsNumber
+                }}
+              />
+            </label>
+            <div
+              style={{ width: `${this.containerWidth}px`, maxWidth: '100%' }}
+            >
+              <FacebookLoader width="100%" height="auto" />
+            </div>
+          </div>
+        )
+      },
+    },
+  })
+  .addStory({
     title: 'custom viewBox',
     component: {
       render() {

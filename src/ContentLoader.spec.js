@@ -1,5 +1,7 @@
 import 'regenerator-runtime/runtime'
 import { mount } from '@vue/test-utils'
+import { h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import ContentLoader from './ContentLoader'
 
@@ -54,6 +56,54 @@ describe('ContentLoader', () => {
       version: '1.1',
       viewBox: '0 0 300 200',
     })
+  })
+
+  it.each([
+    ['100%', 'auto', '0 0 400 130'],
+    ['calc(100% - 2rem)', '75px', '0 0 400 75'],
+    ['320', '25vh', '0 0 320 130'],
+    ['240.5px', '90.5', '0 0 240.5 90.5'],
+    ['50vw', '12em', '0 0 400 130'],
+    ['1e2', '.5px', '0 0 100 0.5'],
+    ['1e999', '-2', '0 0 400 130'],
+  ])(
+    'keeps %s × %s on the SVG with a numeric viewBox',
+    (width, height, viewBox) => {
+      const wrapper = mount(ContentLoader, { props: { width, height } })
+
+      expect(wrapper.attributes()).toMatchObject({ width, height, viewBox })
+    }
+  )
+
+  it('switches between fixed, fluid and explicit drawing dimensions', async () => {
+    const wrapper = mount(ContentLoader, { props: { width: 320, height: 90 } })
+    await wrapper.setProps({ width: '100%' })
+    expect(wrapper.attributes('viewBox')).toBe('0 0 400 90')
+
+    await wrapper.setProps({ viewBox: '5 10 200 100', height: 'auto' })
+    await wrapper.setProps({ width: '75%' })
+    expect(wrapper.attributes()).toMatchObject({
+      width: '75%',
+      height: 'auto',
+      viewBox: '5 10 200 100',
+      preserveAspectRatio: 'xMidYMid meet',
+    })
+
+    await wrapper.setProps({ viewBox: undefined, width: 240, height: '80px' })
+    expect(wrapper.attributes('viewBox')).toBe('0 0 240 80')
+  })
+
+  it('uses the same responsive dimensions on the server and client', async () => {
+    const props = { width: '80%', height: 'auto', uniqueKey: 'article' }
+    const html = await renderToString(h(ContentLoader, props))
+    const client = mount(ContentLoader, { props })
+    const container = document.createElement('div')
+    container.innerHTML = html
+    const svg = container.querySelector('svg')
+    expect(svg.getAttribute('viewBox')).toBe('0 0 400 130')
+    for (const name of ['width', 'height', 'viewBox', 'preserveAspectRatio']) {
+      expect(svg.getAttribute(name)).toBe(client.attributes(name))
+    }
   })
 
   it('draws a rect filled by the gradient and clipped by the shapes', () => {

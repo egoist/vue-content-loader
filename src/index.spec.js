@@ -34,4 +34,17 @@ describe.each([
       class: 'loader',
     })
   })
+
+  it('scales with its parent without changing the preset aspect ratio', () => {
+    const wrapper = mount(component, {
+      props: { width: '100%', height: 'auto' },
+    })
+
+    expect(wrapper.attributes()).toMatchObject({
+      width: '100%',
+      height: 'auto',
+      viewBox: component === InstagramLoader ? '0 0 400 480' : '0 0 400 130',
+      preserveAspectRatio: 'xMidYMid meet',
+    })
+  })
 })
