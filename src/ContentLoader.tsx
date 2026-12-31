@@ -1,6 +1,14 @@
 import { defineComponent, computed } from 'vue'
 import uid from './uid'
 
+// Relative SVG lengths depend on the viewport, but viewBox uses user units.
+function coordinate(length = '') {
+  const match = length
+    .trim()
+    .match(/^(\+?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(?:px)?$/i)
+  return match?.[1]
+}
+
 export default defineComponent({
   name: 'ContentLoader',
 
@@ -58,11 +66,12 @@ export default defineComponent({
     const idGradient = computed(() =>
       props.uniqueKey ? `${props.uniqueKey}-idGradient` : uid()
     )
-    const width = computed(() => props.width ?? 400)
-    const height = computed(() => props.height ?? 130)
-    const computedViewBox = computed(
-      () => props.viewBox ?? `0 0 ${width.value} ${height.value}`
-    )
+    const computedViewBox = computed(() => {
+      if (props.viewBox != null) return props.viewBox
+      const width = coordinate(props.width?.toString()) ?? 400
+      const height = coordinate(props.height?.toString()) ?? 130
+      return `0 0 ${width} ${height}`
+    })
 
     return {
       idClip,

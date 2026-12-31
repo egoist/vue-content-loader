@@ -34,4 +34,12 @@ describe.each([
       class: 'loader',
     })
   })
+
+  it('keeps its drawing ratio at a relative width', () => {
+    const wrapper = mount(component, { props: { width: '100%' } })
+    expect(wrapper.attributes()).toMatchObject({
+      width: '100%',
+      viewBox: component === InstagramLoader ? '0 0 400 480' : '0 0 400 130',
+    })
+  })
 })

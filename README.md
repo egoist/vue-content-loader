@@ -92,9 +92,9 @@ You can also use the [online tool](http://danilowoz.com/create-vue-content-loade
 
 | Prop                | Type           | Default                                  | Description                                                                                                                                                                                                                                                                                                 |
 | ------------------- | -------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| width               | number, string |                                          | SVG width in pixels without unit                                                                                                                                                                                                                                                                            |
-| height              | number, string |                                          | SVG height in pixels without unit                                                                                                                                                                                                                                                                           |
-| viewBox             | string         | `'0 0 ${width ?? 400} ${height ?? 130}'` | See [SVG viewBox](https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/viewBox) attribute                                                                                                                                                                                                             |
+| width               | number, string |                                          | SVG width, e.g. `300`, `300px` or `100%`                                                                                                                                                                                                                                                                    |
+| height              | number, string |                                          | SVG height, e.g. `100`, `100px` or `auto`                                                                                                                                                                                                                                                                   |
+| viewBox             | string         | Derived from numeric or pixel dimensions | See [SVG viewBox](https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/viewBox) attribute                                                                                                                                                                                                             |
 | preserveAspectRatio | string         | `'xMidYMid meet'`                        | See [SVG preserveAspectRatio](https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/preserveAspectRatio) attribute                                                                                                                                                                                     |
 | speed               | number         | `2`                                      | Animation speed                                                                                                                                                                                                                                                                                             |
 | primaryColor        | string         | `'#f9f9f9'`                              | Background color                                                                                                                                                                                                                                                                                            |
@@ -109,7 +109,16 @@ You can also use the [online tool](http://danilowoz.com/create-vue-content-loade
 
 ### Responsiveness
 
-To create a responsive loader that will follow its parent container width, use only the `viewBox` attribute to set the ratio:
+To follow the parent container's width, pass a percentage:
+
+```vue
+<FacebookLoader width="100%" />
+```
+
+`width` and `height` are passed through to the SVG. `ContentLoader` uses numbers,
+numeric strings and `px` lengths for the drawing coordinates. Other lengths
+(such as `50vw` and `auto`) use the default coordinate for that axis: 400 for
+width and 130 for height. Set `viewBox` to choose your own drawing ratio:
 
 ```vue
 <ContentLoader viewBox="0 0 300 200">
