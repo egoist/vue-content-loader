@@ -1,5 +1,7 @@
 import 'regenerator-runtime/runtime'
 import { mount } from '@vue/test-utils'
+import { h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import ContentLoader from './ContentLoader'
 
@@ -20,22 +22,37 @@ describe('ContentLoader', () => {
     expect(wrapper.vm.animate).toBe(true)
   })
 
-  it('has viewbox, version and aspect ratio attributes on svg element', () => {
-    const wrapper = mount(ContentLoader, {
-      props: {
-        width: 300,
-        height: 200,
-        preserveAspectRatio: 'xMaxYMid slice',
-      },
-    })
+  it.each([
+    ['100%', 'auto', '0 0 400 130'],
+    ['calc(100% - 2rem)', '64px', '0 0 400 64'],
+    ['320.5px', '10vh', '0 0 320.5 130'],
+    ['320', '50%', '0 0 320 130'],
+    ['2.5e2px', '0', '0 0 2.5e2 0'],
+  ])(
+    'derives a numeric viewBox for %s × %s on server and client',
+    async (width, height, viewBox) => {
+      const props = { width, height, uniqueKey: 'responsive' }
+      const wrapper = mount(ContentLoader, { props })
+      expect(wrapper.attributes()).toMatchObject({ width, height, viewBox })
 
-    expect(wrapper.find('svg').attributes()).toEqual({
-      width: '300',
-      height: '200',
-      preserveAspectRatio: 'xMaxYMid slice',
-      version: '1.1',
-      viewBox: '0 0 300 200',
+      const markup = await renderToString(h(ContentLoader, props))
+      const page = new DOMParser().parseFromString(markup, 'text/html')
+      expect(page.querySelector('svg').getAttribute('viewBox')).toBe(viewBox)
+    }
+  )
+
+  it('recalculates numeric coordinates when switching to responsive sizes', async () => {
+    const wrapper = mount(ContentLoader, { props: { width: 320, height: 90 } })
+    await wrapper.setProps({ width: '100%' })
+    expect(wrapper.attributes('viewBox')).toBe('0 0 400 90')
+
+    await wrapper.setProps({ viewBox: '0 0 20 10', width: '50vw' })
+    expect(wrapper.attributes()).toMatchObject({
+      width: '50vw',
+      viewBox: '0 0 20 10',
     })
+    await wrapper.setProps({ viewBox: null, width: '180px' })
+    expect(wrapper.attributes('viewBox')).toBe('0 0 180 90')
   })
 
   it('has viewbox, version and aspect ratio attributes on svg element', () => {
