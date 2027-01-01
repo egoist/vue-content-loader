@@ -1,6 +1,10 @@
 import { defineComponent, computed } from 'vue'
 import uid from './uid'
 
+// SVG user units only accept unitless numbers and pixel lengths, so values
+// like `100%`, `auto` or `50vw` can't be expressed in a `viewBox`.
+const pixelLength = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:px)?$/i
+
 export default defineComponent({
   name: 'ContentLoader',
 
@@ -58,11 +62,26 @@ export default defineComponent({
     const idGradient = computed(() =>
       props.uniqueKey ? `${props.uniqueKey}-idGradient` : uid()
     )
-    const width = computed(() => props.width ?? 400)
-    const height = computed(() => props.height ?? 130)
-    const computedViewBox = computed(
-      () => props.viewBox ?? `0 0 ${width.value} ${height.value}`
-    )
+    const computedViewBox = computed(() => {
+      if (props.viewBox != null) {
+        return props.viewBox
+      }
+      // Only unitless numbers and pixel lengths can be expressed as SVG
+      // user units, anything else (e.g. `100%`, `auto`) falls back to the
+      // default drawing size for that axis.
+      const [drawingWidth, drawingHeight] = [props.width, props.height].map(
+        (value, index) => {
+          const fallback = index === 0 ? 400 : 130
+          if (value == null) {
+            return fallback
+          }
+          const match = pixelLength.exec(String(value).trim())
+          const parsed = match ? Number(match[0].replace(/px$/i, '')) : NaN
+          return Number.isFinite(parsed) ? parsed : fallback
+        }
+      )
+      return `0 0 ${drawingWidth} ${drawingHeight}`
+    })
 
     return {
       idClip,

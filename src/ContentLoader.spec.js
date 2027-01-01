@@ -218,4 +218,43 @@ describe('ContentLoader', () => {
     await wrapper.setProps({ viewBox: null, width: 50, height: 100 })
     expect(wrapper.find('svg').attributes('viewBox')).toBe('0 0 50 100')
   })
+
+  it('supports responsive sizes with a numeric viewBox', () => {
+    // width="100%" + height="auto" makes the SVG follow its parent
+    // container while the viewBox keeps the drawing ratio
+    const wrapper = mount(ContentLoader, {
+      props: {
+        width: '100%',
+        height: 'auto',
+        viewBox: '0 0 300 200',
+      },
+    })
+
+    expect(wrapper.find('svg').attributes()).toMatchObject({
+      width: '100%',
+      height: 'auto',
+      viewBox: '0 0 300 200',
+    })
+  })
+
+  it.each([
+    ['100%', 'auto', '0 0 400 130'],
+    ['100%', '90', '0 0 400 90'],
+    ['300px', '200px', '0 0 300 200'],
+    ['50vw', '12em', '0 0 400 130'],
+    ['320', '25vh', '0 0 320 130'],
+  ])(
+    'computes a numeric viewBox for width %s and height %s',
+    (width, height, viewBox) => {
+      const wrapper = mount(ContentLoader, {
+        props: { width, height },
+      })
+
+      expect(wrapper.find('svg').attributes()).toMatchObject({
+        width,
+        height,
+        viewBox,
+      })
+    }
+  )
 })
