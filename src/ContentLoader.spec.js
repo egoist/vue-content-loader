@@ -230,9 +230,9 @@ describe('ContentLoader', () => {
       },
     })
 
+    expect(wrapper.find('svg').attributes('height')).toBeUndefined()
     expect(wrapper.find('svg').attributes()).toMatchObject({
       width: '100%',
-      height: 'auto',
       viewBox: '0 0 300 200',
     })
   })
@@ -243,6 +243,8 @@ describe('ContentLoader', () => {
     ['300px', '200px', '0 0 300 200'],
     ['50vw', '12em', '0 0 400 130'],
     ['320', '25vh', '0 0 320 130'],
+    ['auto', '150px', '0 0 400 150'],
+    ['0', '-1', '0 0 400 130'],
   ])(
     'computes a numeric viewBox for width %s and height %s',
     (width, height, viewBox) => {
@@ -250,11 +252,10 @@ describe('ContentLoader', () => {
         props: { width, height },
       })
 
-      expect(wrapper.find('svg').attributes()).toMatchObject({
-        width,
-        height,
-        viewBox,
-      })
+      const svg = wrapper.find('svg')
+      expect(svg.attributes('width')).toBe(width === 'auto' ? undefined : width)
+      expect(svg.attributes('height')).toBe(height === 'auto' ? undefined : height)
+      expect(svg.attributes('viewBox')).toBe(viewBox)
     }
   )
 })

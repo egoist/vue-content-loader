@@ -77,7 +77,7 @@ export default defineComponent({
           }
           const match = pixelLength.exec(String(value).trim())
           const parsed = match ? Number(match[0].replace(/px$/i, '')) : NaN
-          return Number.isFinite(parsed) ? parsed : fallback
+          return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
         }
       )
       return `0 0 ${drawingWidth} ${drawingHeight}`
@@ -91,10 +91,16 @@ export default defineComponent({
   },
 
   render() {
+    // Omit automatic dimensions. Browsers can reject "auto" as an SVG length.
+    const [width, height] = [this.width, this.height].map(value =>
+      typeof value === 'string' && value.trim().toLowerCase() === 'auto'
+        ? undefined
+        : value
+    )
     return (
       <svg
-        width={this.width}
-        height={this.height}
+        width={width}
+        height={height}
         viewBox={this.computedViewBox}
         version="1.1"
         preserveAspectRatio={this.preserveAspectRatio}

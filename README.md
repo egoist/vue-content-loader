@@ -92,8 +92,8 @@ You can also use the [online tool](http://danilowoz.com/create-vue-content-loade
 
 | Prop                | Type           | Default                                                             | Description                                                                                                                                                                                                                                                                                                 |
 | ------------------- | -------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| width               | number, string |                                                                     | SVG width, e.g. `300`, `'300px'` or `'100%'`. Rendered on the SVG as-is; see [Responsiveness](#responsiveness)                                                                                                                                                                                              |
-| height              | number, string |                                                                     | SVG height, e.g. `130`, `'130px'` or `'auto'`. Rendered on the SVG as-is; see [Responsiveness](#responsiveness)                                                                                                                                                                                             |
+| width               | number, string |                                                                     | SVG width, e.g. `300`, `'300px'` or `'100%'`. `auto` omits the attribute. See [Responsiveness](#responsiveness)                                                                                                                                                                                              |
+| height              | number, string |                                                                     | SVG height, e.g. `130`, `'130px'` or `'auto'`. `auto` omits the attribute. See [Responsiveness](#responsiveness)                                                                                                                                                                                             |
 | viewBox             | string         | Computed from numeric `width`/`height`, defaults to `'0 0 400 130'` | See [SVG viewBox](https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/viewBox) attribute                                                                                                                                                                                                             |
 | preserveAspectRatio | string         | `'xMidYMid meet'`                                                   | See [SVG preserveAspectRatio](https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/preserveAspectRatio) attribute                                                                                                                                                                                     |
 | speed               | number         | `2`                                                                 | Animation speed                                                                                                                                                                                                                                                                                             |
@@ -109,10 +109,10 @@ You can also use the [online tool](http://danilowoz.com/create-vue-content-loade
 
 ### Responsiveness
 
-`width` and `height` accept any CSS length, so a loader can follow its parent container. Use `width="100%"` with `height="auto"` and set `viewBox` to keep the drawing ratio:
+Use `width="100%"` and a numeric `viewBox` to follow the parent width and preserve the drawing ratio. Leave height unset or pass `height="auto"`. The component omits automatic dimensions from the SVG.
 
 ```vue
-<ContentLoader width="100%" height="auto" viewBox="0 0 300 200">
+<ContentLoader width="100%" viewBox="0 0 300 200">
   <!-- ... -->
 </ContentLoader>
 ```
